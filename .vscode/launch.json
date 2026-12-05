@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Extension (AI Bug Catcher)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/ai-bug-catcher-vscode"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/ai-bug-catcher-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "Compile AI Bug Catcher Extension"
+    }
+  ]
+}

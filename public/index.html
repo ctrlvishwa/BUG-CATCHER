@@ -1,343 +1,855 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐛 Bug Catcher AI | TECH_LORO</title>
-    <style>
-        /* Custom Fonts & Animations */
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fira+Code:wght@400;600&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bug Catcher Pro | Enterprise Code Analysis & Security Platform</title>
+  <meta name="description" content="AI-powered code auditor, security analyzer, and compiler intelligence platform. Line-by-line defect detection, AST verification, auto-fix engine, and project repository review." />
 
-        :root {
-            --bg: #eceff1;
-            --card: #ffffff;
-            --text: #0f172a;
-            --accent-1: #ff3b30; /* Electric Red */
-            --accent-2: #6366f1; /* Indigo */
-            --border: 3px solid #0f172a;
-            --shadow: 6px 6px 0px #0f172a; 
-        }
+  <!-- Google Fonts & Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css" />
 
-        body { 
-            font-family: 'Space Grotesk', sans-serif; 
-            background-color: var(--bg); 
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 20px 20px; 
-            color: var(--text); 
-            margin: 0; 
-            padding: 2rem 1rem; 
-            display: flex; 
-            justify-content: center; 
-        }
-
-        .container { width: 100%; max-width: 850px; }
-
-        /* Animated Gradient Header */
-        header { text-align: center; margin-bottom: 3rem; animation: float 3s ease-in-out infinite; }
-        header h1 { 
-            font-size: 3rem; 
-            font-weight: 700;
-            margin: 0; 
-            background: linear-gradient(45deg, var(--accent-1), var(--accent-2), #f59e0b);
-            background-size: 200% auto;
-            color: transparent;
-            -webkit-background-clip: text;
-            background-clip: text;
-            animation: gradientShift 4s linear infinite;
-        }
-        header p { font-size: 1.2rem; font-weight: 500; margin-top: 0.5rem; }
-
-        /* Main Panel styling */
-        .panel { 
-            background-color: var(--card); 
-            border: var(--border); 
-            border-radius: 12px; 
-            padding: 1.5rem; 
-            margin-bottom: 2rem; 
-            box-shadow: var(--shadow); 
-            transition: transform 0.2s;
-        }
-        .panel:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0px #0f172a; }
-
-        .panel-title { 
-            font-size: 1.2rem; 
-            font-weight: 700; 
-            margin-top: 0; 
-            margin-bottom: 1rem; 
-            display: flex; 
-            align-items: center; 
-            gap: 0.5rem; 
-        }
-
-        /* Code Editor Textarea */
-        textarea { 
-            width: 100%; 
-            height: 320px; 
-            padding: 1rem; 
-            background-color: #0f172a; 
-            border: var(--border); 
-            color: #10b981; 
-            border-radius: 8px; 
-            font-family: 'Fira Code', monospace; 
-            font-size: 1rem; 
-            line-height: 1.6; 
-            box-sizing: border-box; 
-            resize: vertical; 
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-        }
-        textarea:focus { outline: none; border-color: var(--accent-2); }
-
-        /* Bold Animated Button */
-        .btn-container { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
-        button { 
-            background-color: var(--accent-2); 
-            color: white; 
-            border: var(--border); 
-            padding: 1rem 2.5rem; 
-            font-size: 1.1rem; 
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700; 
-            border-radius: 8px; 
-            cursor: pointer; 
-            box-shadow: 4px 4px 0px #0f172a;
-            transition: all 0.1s; 
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        button:hover { 
-            transform: translate(2px, 2px); 
-            box-shadow: 2px 2px 0px #0f172a; 
-            background-color: #4f46e5;
-        }
-        button:active {
-            transform: translate(4px, 4px); 
-            box-shadow: 0px 0px 0px #0f172a; 
-        }
-        button:disabled { background-color: #cbd5e1; cursor: not-allowed; }
-
-        /* Output Box with Typewriter Vibe */
-        #output { 
-            display: none; 
-            margin-top: 2rem; 
-            background-color: #ffffff; 
-            border: var(--border); 
-            padding: 2rem; 
-            border-radius: 12px; 
-            white-space: pre-wrap; 
-            font-family: 'Fira Code', monospace; 
-            line-height: 1.6;
-            box-shadow: var(--shadow);
-            border-left: 8px solid var(--accent-1);
-            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        .error { display: none; background-color: #fca5a5; border: var(--border); color: #991b1b; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: bold; }
-
-        /* Contact Dashboard Footer */
-        .contact-dashboard {
-            margin-top: 3rem;
-            background-color: var(--card);
-            border: var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 4px 4px 0px var(--accent-2); /* Indigo shadow for contrast */
-        }
-        
-        .contact-dashboard h3 {
-            margin-top: 0;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--text);
-            border-bottom: 3px dashed #cbd5e1;
-            padding-bottom: 0.8rem;
-            margin-bottom: 1.2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .contact-dashboard h3 span {
-            color: var(--accent-2);
-            font-size: 1rem;
-            background: #e0e7ff;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            border: 2px solid var(--accent-2);
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.2rem;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            font-size: 1.05rem;
-            font-weight: 600;
-        }
-
-        .contact-item a {
-            color: var(--text);
-            text-decoration: none;
-        }
-
-        .contact-icon {
-            font-size: 1.4rem;
-            background-color: #f1f5f9;
-            padding: 0.4rem;
-            border-radius: 8px;
-            border: 2px solid var(--text);
-        }
-
-        /* CSS Animations */
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-            100% { transform: translateY(0px); }
-        }
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        
-        /* Loading Spinner */
-        .spinner {
-            display: none;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+  <!-- Google Identity Services for Google Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🐛 AI Bug Catcher ⚡</h1>
-            <p>Paste your code below. Let the AI hunt down vulnerabilities and logic flaws.</p>
-        </header>
 
-        <div id="errorMessage" class="error">🚨 <span id="errText"></span></div>
-
-        <div class="panel">
-            <h2 class="panel-title">👨‍💻 Code Workspace </h2>
-            <textarea id="codeInput" placeholder="// Paste your JavaScript, Python, C++, Flutter etc. here... &#10;&#10;function calculateTax() { &#10;   // bug is hiding here &#10;}"></textarea>
-            
-            <div class="btn-container">
-                <button id="analyzeBtn">
-                    <span id="btnText">Hunt Bugs 🎯</span>
-                    <div class="spinner" id="btnSpinner"></div>
-                </button>
-            </div>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div style="display:flex;align-items:center;gap:0.65rem;">
+      <button id="btnToggleSidebar" class="btn btn-sm btn-icon sidebar-toggle-btn" type="button" title="Toggle History Sidebar" aria-label="Toggle History Sidebar" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      <a href="#" class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div class="brand-title">
+          Bug Catcher Pro
+          <span class="badge-v2">V2 ENTERPRISE</span>
         </div>
-
-        <div id="output"></div>
-
-        <!-- NEW: Professional Contact Dashboard -->
-        <div class="contact-dashboard">
-            <h3>Designed & Developed by Nikhil Kumar Giri <span>TECH_LORO</span></h3>
-            <div class="contact-grid">
-                <div class="contact-item">
-                    <span class="contact-icon">📧</span>
-                    <a href="mailto:whyvishwa1967@gmail.com">whyvishwa1967@gmail.com</a>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-icon">📱</span>
-                    <span>+91 9259470921</span>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-icon">💬</span>
-                    <span>WhatsApp: +91 9259470921</span>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-icon">🚀</span>
-                    <span>TECH_LORO Innovations</span>
-                </div>
-            </div>
-        </div>
-
+      </a>
     </div>
 
-    <script>
-        const btn = document.getElementById('analyzeBtn');
-        const btnText = document.getElementById('btnText');
-        const btnSpinner = document.getElementById('btnSpinner');
-        const output = document.getElementById('output');
-        const errorDiv = document.getElementById('errorMessage');
-        const errText = document.getElementById('errText');
+    <!-- Center Navigation Links -->
+    <nav class="nav-links">
+      <a href="#workspace" class="nav-link active">Workspace</a>
+      <a href="#project-review" class="nav-link">Project Review</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#languages" class="nav-link">Languages</a>
+    </nav>
 
-        btn.addEventListener('click', async () => {
-            const inputCode = document.getElementById('codeInput').value.trim();
-            errorDiv.style.display = "none";
-            output.style.display = "none";
+    <div class="nav-actions">
+      <!-- Live Engine Status Pill -->
+      <div class="status-indicator" title="Static Compiler & AI Analysis Engine Online">
+        <span class="pulse-dot"></span>
+        <span>Compiler Engine • Active</span>
+      </div>
 
-            if (!inputCode) return showError("MISSING PARAMETERS: INPUT STREAM EMPTY.");
+      <!-- Quick Test Presets Dropdown -->
+      <select id="sampleSelect" class="select-clean" aria-label="Load code sample preset">
+        <option value="" disabled selected>⚡ Presets...</option>
+        <option value="sqli">🚨 SQL Injection Vulnerability</option>
+        <option value="python_bug">💥 Python ZeroDivision & Mutation</option>
+        <option value="async_race">⏳ Async Race & Memory Leak</option>
+        <option value="buffer_leak">🛡️ C/C++ Buffer Overflow</option>
+      </select>
 
-            btnText.textContent = "PROCESSING...";
-            btnSpinner.style.display = "block";
-            btn.disabled = true;
+      <!-- History Button -->
+      <button id="btnOpenHistory" class="btn" title="View past code audit history">
+        <span>📜 History</span>
+        <span id="historyCountBadge" style="background:var(--primary);color:#fff;font-size:0.7rem;padding:0.15rem 0.45rem;border-radius:10px;font-weight:700;">0</span>
+      </button>
 
-            try {
-                const response = await fetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code: inputCode })
-                });
+      <!-- Authentication Button / User Profile -->
+      <button id="btnOpenAuth" class="btn btn-primary" title="Sign In with Email OTP or Google">
+        <span>🔑 Sign In</span>
+      </button>
 
-                const responseText = await response.text();
-                let analysisResult;
+      <!-- Active User Badge (shown when logged in) -->
+      <div id="userBadge" class="user-account-badge" style="display:none;" title="Click to view account">
+        <div id="userAvatar" class="avatar-circle">D</div>
+        <span id="userNameDisplay" style="font-size:0.82rem;font-weight:700;">Developer</span>
+      </div>
+    </div>
+  </header>
 
-                try {
-                    analysisResult = JSON.parse(responseText);
-                } catch {
-                    throw new Error(`SERVER_DISCONNECT (${response.status})`);
-                }
+  <!-- Mobile Backdrop for History Sidebar -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-                // 🛡️ SECURITY PATCH: Strict API Response Validation
-                // We ensure the response is a valid object and hasn't been hijacked
-                if (typeof analysisResult !== 'object' || analysisResult === null) {
-                    throw new Error("SECURITY FAULT: Invalid payload format received.");
-                }
-                
-                if (!response.ok) {
-                    throw new Error(analysisResult.error || "SERVER_DISCONNECT");
-                }
+  <!-- Application Shell: Antigravity-Style Sidebar + Main Studio -->
+  <div id="appShell" class="app-shell">
 
-                // 🛡️ SECURITY PATCH: Verify the result is strictly a string before rendering
-                if (typeof analysisResult.result !== 'string') {
-                    throw new Error("SECURITY FAULT: Unexpected data type in data stream.");
-                }
+    <!-- Left Side Menu Bar: Per-User Audit History -->
+    <aside id="historySidebar" class="history-sidebar" aria-label="User Analysis History Sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-title-row">
+          <div style="display:flex;align-items:center;gap:0.45rem;min-width:0;">
+            <span style="font-size:1rem;">📜</span>
+            <span class="sidebar-heading">Audit History</span>
+          </div>
+          <button id="btnCloseSidebar" class="btn btn-sm btn-icon" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">✕</button>
+        </div>
 
-                output.style.display = "block";
-                
-                // Using textContent automatically sanitizes inputs and prevents XSS attacks
-                output.textContent = "> SCAN COMPLETE. RETRIEVING LOGS...\n\n" + analysisResult.result;
+        <button id="btnSidebarNewAudit" class="btn btn-primary sidebar-new-btn" type="button">
+          <span>＋ New Code Audit</span>
+        </button>
 
-            } catch (err) {
-                showError(`EXCEPTION: ${err.message}`);
-            } finally {
-                btnText.textContent = "EXECUTE SCAN";
-                btnSpinner.style.display = "none";
-                btn.disabled = false;
-            }
-        });
+        <div id="sidebarSearchWrap" class="sidebar-search-wrap" style="display:none;">
+          <input id="sidebarHistorySearch" type="search" class="sidebar-search-input" placeholder="Search saved audits..." aria-label="Search sidebar history" />
+        </div>
+      </div>
 
-        function showError(message) {
-            errText.textContent = message;
-            errorDiv.style.display = "block";
-        }
-    </script>
+      <!-- Logged-in User History List -->
+      <div id="sidebarSignedInView" class="sidebar-body" style="display:none;">
+        <div id="sidebarUserStrip" class="sidebar-user-strip">
+          <div id="sidebarUserAvatar" class="avatar-circle" style="width:24px;height:24px;font-size:0.7rem;">D</div>
+          <div style="min-width:0;flex:1;">
+            <div id="sidebarUserName" style="font-size:0.78rem;font-weight:700;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Developer</div>
+            <div style="font-size:0.68rem;color:var(--text-dim);">Personal Workspace</div>
+          </div>
+        </div>
+
+        <div id="sidebarHistoryList" class="sidebar-history-list"></div>
+      </div>
+
+      <!-- Guest State (Prompts Sign In) -->
+      <div id="sidebarGuestView" class="sidebar-guest-card">
+        <div class="sidebar-guest-icon">🔐</div>
+        <h4>Personal History</h4>
+        <p>Sign in with Google or Email OTP to automatically save, search, and reopen your past code audits right here.</p>
+        <button id="btnSidebarSignIn" type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
+          <span>🔑 Sign In to Sync History</span>
+        </button>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div id="sidebarFooter" class="sidebar-footer" style="display:none;">
+        <span id="sidebarTotalLabel" style="font-size:0.74rem;color:var(--text-dim);font-weight:600;">0 audits</span>
+        <button id="btnSidebarClearHistory" type="button" class="sidebar-clear-btn" title="Clear all saved history">Clear all</button>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <main class="app-container">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-pill">
+        <span>🛡️ Enterprise Code Intelligence & Security Platform</span>
+      </div>
+      <h1 class="hero-title">
+        Automated Code Analysis,<br />Debugging & Project Review
+      </h1>
+      <p class="hero-subtitle">
+        Inspect source code line-by-line with compiler-grade precision. Uncover security vulnerabilities, eliminate runtime risks, and generate verified zero-bug patches.
+      </p>
+
+      <div class="hero-cta-group">
+        <a href="#workspace" class="btn btn-primary btn-scan" style="padding:0.85rem 2rem;font-size:0.95rem;">
+          <span>⚡ Start Code Audit</span>
+        </a>
+        <button id="btnJumpProject" class="btn" style="padding:0.85rem 1.75rem;font-size:0.95rem;">
+          <span>📦 Review Project Repository (ZIP)</span>
+        </button>
+      </div>
+
+      <!-- Quick Stats Ticker -->
+      <div class="hero-metrics-bar">
+        <div class="metric-item">
+          <span class="metric-val">20,000</span>
+          <span class="metric-label">Max Lines Per File</span>
+        </div>
+        <div class="metric-item" style="border-left:1px solid var(--border-subtle);padding-left:2rem;">
+          <span class="metric-val">11+</span>
+          <span class="metric-label">Supported Languages</span>
+        </div>
+        <div class="metric-item" style="border-left:1px solid var(--border-subtle);padding-left:2rem;">
+          <span class="metric-val">OWASP Top 10</span>
+          <span class="metric-label">AppSec Compliance</span>
+        </div>
+        <div class="metric-item" style="border-left:1px solid var(--border-subtle);padding-left:2rem;">
+          <span class="metric-val">100%</span>
+          <span class="metric-label">Original Line Grounding</span>
+        </div>
+      </div>
+      <!-- Dashboard Summary Strip -->
+      <div id="dashboardOverview" class="dashboard-strip" aria-label="Analysis Dashboard Metrics">
+        <div class="dash-metric-card">
+          <span class="dash-label">Total Analyses</span>
+          <span id="dashTotalAnalyses" class="dash-value">0</span>
+        </div>
+        <div class="dash-metric-card">
+          <span class="dash-label">Detected Issues</span>
+          <span id="dashTotalIssues" class="dash-value">0</span>
+        </div>
+        <div class="dash-metric-card">
+          <span class="dash-label">Avg Health Score</span>
+          <span id="dashAvgScore" class="dash-value">—</span>
+        </div>
+        <div class="dash-metric-card dash-recent-card">
+          <span class="dash-label">Recent Audits</span>
+          <div id="dashRecentLinks" class="dash-recent-pills">
+            <span style="font-size:0.78rem;color:var(--text-dim);">No saved scans yet</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Mode Switcher -->
+    <div id="workspace" class="mode-tabs-wrapper">
+      <div class="mode-pills">
+        <button id="modeTabSingle" class="mode-pill-btn active" type="button">
+          <span>📄 Single File Analysis</span>
+        </button>
+        <button id="modeTabProject" class="mode-pill-btn" type="button">
+          <span>📦 Project Review (ZIP Upload)</span>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <span id="detectedLangIndicator" style="font-size:0.82rem;font-weight:700;color:var(--primary);background:var(--primary-light);padding:0.25rem 0.65rem;border-radius:var(--radius-sm);display:none;">
+          Auto: JavaScript (98%)
+        </span>
+        <label for="fileUploadInput" class="btn btn-sm" style="cursor:pointer;" title="Upload source file">
+          <span>📁 Upload Source File</span>
+          <input type="file" id="fileUploadInput" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <!-- VIEW 1: SINGLE FILE ANALYSIS WORKSPACE (Asymmetrical 62% / 38% Grid) -->
+    <section id="singleFileView" class="workspace-grid">
+
+      <!-- Left Column: Primary Interactive Code Studio (62%) -->
+      <div class="studio-card code-studio-panel">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span>👨‍💻 Code Studio</span>
+            <select id="langSelect" class="select-clean" aria-label="Programming Language">
+              <option value="auto">⚡ Auto-Detect Language</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="cpp">C / C++</option>
+              <option value="c">C</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="php">PHP</option>
+              <option value="csharp">C#</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="sql">SQL</option>
+            </select>
+          </div>
+
+          <div class="card-toolbar">
+            <button id="btnFormat" class="btn btn-sm" title="Clean trailing spaces">🧹 Clean</button>
+            <button id="btnCopyInput" class="btn btn-sm" title="Copy code to clipboard">📋 Copy</button>
+            <button id="btnClear" class="btn btn-sm" title="Clear editor">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <!-- Code Editor with Synchronized Line Numbers Gutter -->
+        <div class="editor-container">
+          <div id="lineNumbers" class="gutter-lines" aria-hidden="true"></div>
+          <textarea
+            id="codeInput"
+            class="code-field"
+            placeholder="// Paste your code here (supports up to 20,000 lines) or select a preset above...&#10;&#10;function processTransaction(userId, amount) {&#10;  // Bug Catcher Pro inspects syntax, security vectors, and runtime risks&#10;}"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+          ></textarea>
+        </div>
+
+        <!-- Editor Bottom Action Bar -->
+        <div class="studio-bottom-bar">
+          <div class="editor-metrics-text">
+            <span id="lineCount">1 lines</span>
+            <span>•</span>
+            <span id="charCount">0 chars</span>
+            <span>•</span>
+            <span style="color:var(--text-dim);">Shortcut: Ctrl + Enter</span>
+          </div>
+
+          <button id="btnScan" class="btn btn-scan">
+            <span>⚡ Run Code Audit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Diagnostics & Security Inspector (38%) -->
+      <div class="studio-card inspector-panel">
+        
+        <!-- State 1: Initial Empty Placeholder -->
+        <div id="emptyState" class="inspector-empty">
+          <div class="empty-graphic">🛡️</div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:var(--text-main);margin-bottom:0.4rem;">
+            Ready for Code Audit
+          </h3>
+          <p style="font-size:0.875rem;color:var(--text-muted);max-width:340px;margin-bottom:1.25rem;">
+            Click <strong>"Run Code Audit"</strong> or load a preset sample to pinpoint line-level errors, uncover vulnerabilities, and generate verified patches.
+          </p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+            <span class="metric-chip chip-critical">📍 Line Precision</span>
+            <span class="metric-chip chip-high">🛡️ Vulnerability Audit</span>
+            <span class="metric-chip chip-medium">🛠️ Auto-Fix Engine</span>
+          </div>
+        </div>
+
+        <!-- State 2: Radar Scanning Animation -->
+        <div id="scannerLoading" class="scanner-busy">
+          <div class="spinner-clean"></div>
+          <h3 style="font-size:1.1rem;font-weight:800;">Executing Deep AST & Security Inspection...</h3>
+          <p id="scanProgressStep" style="font-size:0.85rem;color:var(--text-muted);font-family:var(--font-mono);">
+            Parsing tokens • Validating syntax • Auditing security vectors
+          </p>
+        </div>
+
+        <!-- State 3: Active Results Panel -->
+        <div id="resultsView" class="inspector-body" style="display:none;">
+          
+          <!-- Asymmetric Hero Health Score Card -->
+          <div class="score-hero-card">
+            <div id="scoreGauge" class="score-circle-meter meter-good">
+              <span id="scoreNum" class="score-digit">85</span>
+              <span class="score-subtext">Score</span>
+            </div>
+
+            <div class="score-details-wrap">
+              <h3 id="scoreTitle">Audit Completed</h3>
+              <p id="scoreSummary">Code inspection finished.</p>
+
+              <div class="metric-chips-row">
+                <span id="pillCritical" class="metric-chip chip-critical">🔴 0 Critical</span>
+                <span id="pillHigh" class="metric-chip chip-high">⚠️ 0 High</span>
+                <span id="pillMedium" class="metric-chip chip-medium">🔷 0 Medium</span>
+                <span id="pillLow" class="metric-chip chip-low">ℹ️ 0 Low</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spring Tab Bar Navigation -->
+          <div class="spring-tab-bar" role="tablist">
+            <button class="spring-tab-btn active" data-tab="issues" role="tab" aria-selected="true">
+              <span>🔍 Line-by-Line</span>
+            </button>
+            <button class="spring-tab-btn" data-tab="fixed" role="tab" aria-selected="false">
+              <span>🛠️ Auto-Fix Engine</span>
+            </button>
+            <button class="spring-tab-btn" data-tab="report" role="tab" aria-selected="false">
+              <span>📊 Audit Report</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: Line-by-Line Issues -->
+          <div id="tabIssues" class="tab-pane" role="tabpanel">
+            <div id="issuesList" class="issues-stack"></div>
+          </div>
+
+          <!-- Tab 2: Fixed Code & Diff View -->
+          <div id="tabFixedCode" class="tab-pane" role="tabpanel" style="display:none;">
+            <div class="fixed-code-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <div class="diff-mode-toggle" role="group" aria-label="Patch view mode">
+                    <button id="btnViewCleanCode" type="button" class="btn btn-sm btn-primary">Corrected Code</button>
+                    <button id="btnViewDiffCode" type="button" class="btn btn-sm">Original vs Fixed Diff</button>
+                  </div>
+                  <span id="fixVerificationBadge" class="metric-chip chip-low" title="Deterministic post-fix syntax verification status">
+                    Pending Review
+                  </span>
+                </div>
+                <div style="display:flex;gap:0.4rem;">
+                  <button id="btnCopyFixed" class="btn btn-sm">📋 Copy</button>
+                  <button id="btnApplyFixed" class="btn btn-sm btn-primary">🚀 Apply to Editor</button>
+                </div>
+              </div>
+              <pre id="fixedCodeViewer" class="fixed-code-pre"></pre>
+              <div id="fixedDiffViewer" class="diff-viewer-box" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Special Audit Report -->
+          <div id="tabReport" class="tab-pane" role="tabpanel" style="display:none;">
+            <div class="audit-report-stack">
+              <div class="audit-section-card">
+                <h4>🛡️ Application Security & OWASP Assessment</h4>
+                <p id="reportSecurity">Security review text</p>
+              </div>
+
+              <div class="audit-section-card">
+                <h4>⚡ Performance & Algorithmic Complexity</h4>
+                <p id="reportPerformance">Performance review text</p>
+              </div>
+
+              <div class="audit-section-card">
+                <h4>📐 Engineering Best Practices</h4>
+                <ul id="reportBestPractices"></ul>
+              </div>
+
+              <div class="audit-section-card">
+                <h4>🚀 Remediation & Verification Steps</h4>
+                <ul id="reportRemediation"></ul>
+              </div>
+
+              <!-- Export Actions -->
+              <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:0.5rem;flex-wrap:wrap;">
+                <button id="btnDownloadPdf" class="btn">
+                  <span>📄 Print / Export PDF</span>
+                </button>
+                <button id="btnDownloadMd" class="btn btn-primary">
+                  <span>📝 Download Markdown Report</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: PROJECT CODE REVIEW (ZIP ARCHIVE UPLOAD) -->
+    <section id="projectReviewView" style="display:none;">
+      <div id="project-review" class="studio-card" style="padding:2rem;">
+        <div style="margin-bottom:1.5rem;text-align:center;">
+          <h2 style="font-size:1.8rem;font-weight:800;color:var(--text-main);margin-bottom:0.5rem;">
+            Repository & Project Code Review
+          </h2>
+          <p style="color:var(--text-muted);font-size:0.95rem;max-width:640px;margin:0 auto;">
+            Upload your source project as a ZIP archive (up to 25MB). Bug Catcher Pro extracts and audits your codebase across multiple files, libraries, and security vectors.
+          </p>
+        </div>
+
+        <!-- Drag & Drop Upload Zone -->
+        <div id="zipDropzone" class="dropzone-box">
+          <div class="dropzone-icon">📦</div>
+          <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-main);margin-bottom:0.35rem;">
+            Drag & Drop Your Project ZIP Archive Here
+          </h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+            Automatically ignores <code>node_modules</code>, <code>.git</code>, build directories, and binaries.
+          </p>
+          <input type="file" id="projectZipInput" accept=".zip" style="display:none;" />
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('projectZipInput').click()">
+            <span>Browse Computer for .zip</span>
+          </button>
+        </div>
+
+        <!-- Project Review Loading State -->
+        <div id="projectReviewLoading" class="scanner-busy">
+          <div class="spinner-clean"></div>
+          <h3 style="font-size:1.15rem;font-weight:800;">Auditing Repository Structure & Source Files...</h3>
+          <p id="projectReviewProgressStep" style="font-size:0.85rem;color:var(--text-muted);font-family:var(--font-mono);">
+            Extracting files • Detecting dependencies • Auditing multi-file security vectors
+          </p>
+        </div>
+
+        <!-- Project Review Results View -->
+        <div id="projectReviewResult" style="display:none;margin-top:1.5rem;">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+            <button id="btnResetProjectReview" type="button" class="btn btn-sm">
+              <span>📦 Review Another Project ZIP</span>
+            </button>
+          </div>
+
+          <!-- Top Project Stats Grid -->
+          <div class="project-stats-grid">
+            <div class="project-stat-card">
+              <div class="project-stat-icon">📈</div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Overall Health</div>
+                <div id="projectScore" style="font-size:1.5rem;font-weight:800;color:var(--primary);">88 / 100</div>
+              </div>
+            </div>
+            <div class="project-stat-card">
+              <div class="project-stat-icon">📄</div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Scanned Files</div>
+                <div id="projectScannedFiles" style="font-size:1.5rem;font-weight:800;color:var(--text-main);">0 / 0</div>
+              </div>
+            </div>
+            <div class="project-stat-card">
+              <div class="project-stat-icon">🚨</div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Critical Issues</div>
+                <div id="projectCriticalIssues" style="font-size:1.5rem;font-weight:800;color:var(--accent-rose);">0</div>
+              </div>
+            </div>
+            <div class="project-stat-card">
+              <div class="project-stat-icon">🌐</div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Languages Detected</div>
+                <div id="projectLanguages" style="font-size:0.95rem;font-weight:800;color:var(--text-main);">None</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Review Detailed Cards -->
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="audit-section-card">
+              <h4>🎯 Overall Project Assessment</h4>
+              <p id="projectAssessmentVerdict" style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem;"></p>
+              <div id="projectScannedTable" style="margin-top:1rem;overflow-x:auto;"></div>
+            </div>
+
+            <div class="audit-section-card">
+              <h4>🔍 Detected Issues Across Project Files</h4>
+              <div id="projectIssuesList" class="issues-stack" style="margin-top:0.75rem;"></div>
+            </div>
+
+            <div class="audit-section-card">
+              <h4>🛡️ Repository Security Observations</h4>
+              <ul id="projectSecurityObservations"></ul>
+            </div>
+
+            <div class="audit-section-card">
+              <h4>⚡ Code Quality & Architecture Recommendations</h4>
+              <ul id="projectQualityRecommendations"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Overview Section (Landing) -->
+    <section id="features" class="features-section">
+      <div class="section-head">
+        <h2>Designed for Professional Engineering Teams</h2>
+        <p>A deterministic, compiler-grounded code intelligence engine that solves real debugging challenges.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-box">📍</div>
+          <h3>Line-by-Line Localization</h3>
+          <p>Every detected issue is grounded in exact line and column coordinates. No hallucinated line numbers or generic advice.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-box">🛠️</div>
+          <h3>Verified Auto-Fix Engine</h3>
+          <p>Generates production-ready code replacements with verified syntax checks. Apply fixes directly to your editor with 1 click.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-box">📚</div>
+          <h3>Large Codebase Chunking</h3>
+          <p>Intelligently audits source files containing up to 20,000 lines using boundary-aware semantic chunking and line tracking.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-box">🛡️</div>
+          <h3>OWASP AppSec Auditing</h3>
+          <p>Identifies SQL injection, buffer overflows, XSS, insecure deserialization, and authentication boundary bypasses.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-box">📦</div>
+          <h3>Full Project ZIP Review</h3>
+          <p>Upload entire code repositories for multi-file architecture, dependency, and vulnerability evaluations.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-box">📜</div>
+          <h3>Persistent Audit History</h3>
+          <p>Seamlessly save, reopen, and export code audit sessions powered by Supabase PostgreSQL and secure authentication.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Pipeline Section -->
+    <section id="how-it-works" class="features-section" style="padding-top:1.5rem;">
+      <div class="section-head">
+        <h2>How the Inspection Pipeline Works</h2>
+        <p>Three structured stages ensure every reported line number is grounded in your actual source code.</p>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-step-card">
+          <div class="how-step-num">01</div>
+          <h3>Language Detection & Boundary Chunking</h3>
+          <p>Detects language automatically from code heuristics or extensions and splits files up to 20,000 lines cleanly at function boundaries while preserving 1-based line numbers.</p>
+        </div>
+
+        <div class="how-step-card">
+          <div class="how-step-num">02</div>
+          <h3>Deterministic AST + Security Reasoning</h3>
+          <p>Executes native JS VM / Python AST syntax checks and bracket validation first, then audits logic, runtime risks, and OWASP security vectors across chunks with deduplication.</p>
+        </div>
+
+        <div class="how-step-card">
+          <div class="how-step-num">03</div>
+          <h3>Verified Patch Synthesis & Diff Export</h3>
+          <p>Generates clean fixes, compares original vs repaired code via diff view, re-runs deterministic syntax checks where supported, and exports Markdown/PDF audit reports.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Languages Section -->
+    <section id="languages" class="features-section" style="padding-top:2rem;">
+      <div class="section-head">
+        <h2>Supported Programming Languages</h2>
+        <p>Coverage combines deterministic AST/bracket checks (strongest for JavaScript & Python) with heuristic and semantic auditing across languages.</p>
+      </div>
+
+      <div class="languages-table-box">
+        <div class="lang-grid-display">
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🐍</span>
+            <div>
+              <div class="lang-name">Python</div>
+              <div class="lang-coverage">Python AST, Logic, Security</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🟨</span>
+            <div>
+              <div class="lang-name">JavaScript</div>
+              <div class="lang-coverage">Node VM AST, Delimiters, Async</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🟦</span>
+            <div>
+              <div class="lang-name">TypeScript</div>
+              <div class="lang-coverage">Delimiter Parser, Type & Logic Audit</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">☕</span>
+            <div>
+              <div class="lang-name">Java</div>
+              <div class="lang-coverage">Null-Safety, OOP, Concurrency</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">⚙️</span>
+            <div>
+              <div class="lang-name">C / C++</div>
+              <div class="lang-coverage">Buffer Overflows, Leaks, Pointers</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🐹</span>
+            <div>
+              <div class="lang-name">Go</div>
+              <div class="lang-coverage">Goroutines, Channels, Panics</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🦀</span>
+            <div>
+              <div class="lang-name">Rust</div>
+              <div class="lang-coverage">Borrow Checker, Lifetimes</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🐘</span>
+            <div>
+              <div class="lang-name">PHP</div>
+              <div class="lang-coverage">SQLi, Type Coercion, Security</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🔷</span>
+            <div>
+              <div class="lang-name">C#</div>
+              <div class="lang-coverage">.NET Diagnostics, Memory</div>
+            </div>
+          </div>
+          <div class="lang-cell">
+            <span class="lang-badge-icon">🌐</span>
+            <div>
+              <div class="lang-name">HTML / CSS</div>
+              <div class="lang-coverage">Semantic, Accessibility, Layout</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creator & Contact Footer -->
+    <footer class="studio-footer-light">
+      <div class="footer-top-row">
+        <h4>Designed & Developed by Nikhil Kumar Giri</h4>
+        <span>TECH_LORO Innovations</span>
+      </div>
+
+      <div class="footer-contact-grid">
+        <a href="mailto:whyvishwa1967@gmail.com" class="footer-contact-link">
+          <div class="contact-icon-bubble">📧</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Direct Email</div>
+            <div>whyvishwa1967@gmail.com</div>
+          </div>
+        </a>
+
+        <a href="tel:+919259470921" class="footer-contact-link">
+          <div class="contact-icon-bubble">📱</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Phone Support</div>
+            <div>+91 9259470921</div>
+          </div>
+        </a>
+
+        <a href="https://wa.me/919259470921" target="_blank" rel="noopener noreferrer" class="footer-contact-link">
+          <div class="contact-icon-bubble">💬</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">WhatsApp Chat</div>
+            <div>+91 9259470921</div>
+          </div>
+        </a>
+
+        <div class="footer-contact-link">
+          <div class="contact-icon-bubble">🚀</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Platform Engine</div>
+            <div>Bug Catcher Pro V2 Enterprise</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+    </main>
+  </div>
+
+  <!-- Modern History Dialog Drawer -->
+  <dialog id="historyDialog" aria-labelledby="historyDialogTitle">
+    <div class="modal-header-bar">
+      <h3 id="historyDialogTitle">📜 Audit History</h3>
+      <button id="btnCloseHistory" class="btn btn-sm btn-icon" aria-label="Close History">✕</button>
+    </div>
+    
+    <input
+      type="search"
+      id="historySearch"
+      class="text-input-clean"
+      placeholder="Search history by code snippet, language, or keyword..."
+      aria-label="Search history"
+      style="margin-bottom:1rem;"
+    />
+
+    <div id="historyItems" style="display:flex;flex-direction:column;gap:0.75rem;max-height:55vh;overflow-y:auto;">
+      <!-- Dynamically rendered -->
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;border-top:1px solid var(--border-subtle);padding-top:0.85rem;">
+      <button id="btnClearHistory" class="btn btn-sm" style="color:var(--accent-rose);">
+        🗑️ Clear History
+      </button>
+      <button class="btn btn-sm btn-primary" onclick="document.getElementById('historyDialog').close()">
+        Done
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Modern Authentication Dialog with 6-Digit OTP & Google Login -->
+  <dialog id="authDialog" aria-labelledby="authDialogTitle">
+    <div class="modal-header-bar">
+      <h3 id="authDialogTitle">🔑 Developer Sign In</h3>
+      <button id="btnCloseAuth" class="btn btn-sm btn-icon" aria-label="Close Sign In">✕</button>
+    </div>
+
+    <div class="auth-flow-card">
+      <!-- Toggle between Email OTP Mode and Google Mode -->
+      <div class="auth-tabs-toggle">
+        <button id="tabToggleOtp" class="auth-toggle-btn active" type="button">✉️ Email OTP</button>
+        <button id="tabToggleGoogle" class="auth-toggle-btn" type="button">🌐 Google Sign In</button>
+      </div>
+
+      <!-- Mode 1: 6-Digit Email OTP Verification Flow -->
+      <div id="otpSection">
+        <div id="otpDeliveryCapabilityHint" class="otp-live-notice" style="margin-bottom:0.85rem;display:none;"></div>
+
+        <!-- Step 1: Input Email -->
+        <form id="otpRequestForm" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <div class="input-field-wrap">
+            <label for="otpTargetInput">Email Address</label>
+            <input
+              type="email"
+              id="otpTargetInput"
+              name="target"
+              class="text-input-clean"
+              placeholder="developer@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <button id="btnSendOtp" type="submit" class="btn btn-primary" style="justify-content:center;padding:0.7rem;">
+            <span>📨 Send 6-Digit Email OTP</span>
+          </button>
+        </form>
+
+        <!-- Step 2: 6-Box OTP Code Verification -->
+        <form id="otpVerifyForm" style="display:none;flex-direction:column;gap:0.9rem;margin-top:0.5rem;">
+          <div id="otpLiveSentBanner" class="otp-live-notice" style="display:none;"></div>
+
+          <!-- Local Dev Preview Display (only if SMTP/Resend isn't configured in .env) -->
+          <div id="otpBanner" class="otp-preview-alert" style="display:none;">
+            <span>🧪 Test Mode OTP (No SMTP key in .env):</span>
+            <span id="demoOtpDisplay" class="otp-code-highlight">------</span>
+          </div>
+
+          <div class="input-field-wrap">
+            <label for="otpDigit1">Enter 6-Digit Verification Code</label>
+            <input type="hidden" id="otpCodeInput" name="otp" />
+            <div id="otpDigitsRow" class="otp-digits-row">
+              <input id="otpDigit1" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP Digit 1" />
+              <input id="otpDigit2" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" aria-label="OTP Digit 2" />
+              <input id="otpDigit3" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" aria-label="OTP Digit 3" />
+              <input id="otpDigit4" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" aria-label="OTP Digit 4" />
+              <input id="otpDigit5" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" aria-label="OTP Digit 5" />
+              <input id="otpDigit6" class="otp-digit-cell" type="text" maxlength="1" inputmode="numeric" aria-label="OTP Digit 6" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.5rem;">
+            <button id="btnResendOtp" type="button" class="btn btn-sm" style="flex:1;justify-content:center;">
+              Resend Code
+            </button>
+            <button id="btnVerifyOtp" type="submit" class="btn btn-primary btn-sm" style="flex:2;justify-content:center;font-weight:700;">
+              Verify & Sign In
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Mode 2: Google Sign In Container -->
+      <div id="googleSection" style="display:none;flex-direction:column;align-items:center;gap:1rem;padding:0.5rem 0;">
+        <p style="font-size:0.85rem;color:var(--text-muted);text-align:center;">
+          Connect your Google Account to sync audit sessions across devices:
+        </p>
+
+        <!-- Google Official Button Container -->
+        <div id="googleSignInBtnContainer"></div>
+
+        <div style="font-size:0.78rem;color:var(--text-dim);">— OR —</div>
+
+        <!-- 1-Click Quick Demo Profile -->
+        <button id="btnDemoLogin" type="button" class="btn" style="width:100%;justify-content:center;">
+          <span>👤 One-Click Quick Login (Demo)</span>
+        </button>
+      </div>
+
+      <!-- Sign out button when logged in -->
+      <div id="loggedInUserActions" style="display:none;flex-direction:column;gap:0.75rem;padding:0.5rem 0;text-align:center;">
+        <div style="font-size:0.9rem;font-weight:700;color:var(--text-main);">
+          Signed in as: <span id="authCurrentUserName" style="color:var(--primary);"></span>
+        </div>
+        <button id="btnLogout" type="button" class="btn" style="color:var(--accent-rose);justify-content:center;">
+          <span>🚪 Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- App Core JavaScript -->
+  <script src="/js/app.js"></script>
 </body>
 </html>

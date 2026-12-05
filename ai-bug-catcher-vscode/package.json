@@ -1,0 +1,44 @@
+{
+  "name": "ai-bug-catcher",
+  "displayName": "AI Bug Catcher",
+  "description": "AI-powered code analysis and bug detection directly inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "ai-bug-catcher",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiBugCatcher.analyzeCode",
+        "title": "AI Bug Catcher: Analyse Selected Code"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "aiBugCatcher.analyzeCode",
+          "when": "editorHasSelection",
+          "group": "aiBugCatcher@1"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node scripts/verify.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.4.5"
+  }
+}
